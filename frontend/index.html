@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple E-commerce Store</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto:400,700" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <span class="site-title"><i class="fa fa-store"></i> Simple E-commerce Store</span>
+            <span class="nav-links">
+                <span class="nav-link"><i class="fa fa-home"></i> Home</span>
+                <span class="nav-link"><i class="fa fa-box"></i> Products</span>
+                <span class="nav-link"><i class="fa fa-shopping-cart"></i> Cart</span>
+                <span class="nav-link"><i class="fa fa-user"></i> Orders</span>
+                <span class="nav-link"><i class="fa fa-lock"></i> Admin</span>
+            </span>
+        </nav>
+    </header>
+    <div class="container">
+        <h3>User Login / Register</h3>
+        <div id="auth">
+            <input type="text" id="username" placeholder="Username"/><br>
+            <input type="email" id="email" placeholder="Email"/><br>
+            <input type="password" id="password" placeholder="Password"/><br>
+            <button class="btn" onclick="register()"><i class="fa fa-user-plus"></i> Register</button>
+            <button class="btn" onclick="login()"><i class="fa fa-sign-in-alt"></i> Login</button>
+            <div id="auth-msg"></div>
+        </div>
+        <div id="user-area" style="display:none;">
+            Hi, <span id="user"></span>! <button class="btn" onclick="logout()"><i class="fa fa-sign-out-alt"></i> Logout</button>
+        </div>
+        <hr>
+        <h3><i class="fa fa-box"></i> Products</h3>
+        <input type="text" id="product-search" placeholder="Search product..." style="width: 98%; padding:9px; border-radius:8px; border:1px solid #bde3ff; margin-bottom:14px;" oninput="filterProducts()" />
+        <div id="loading-spinner" style="display:none; color:#15aaff; text-align:center;"><i class="fa fa-spinner fa-spin"></i> Loading...</div>
+        <div id="products"></div>
+        <hr>
+        <h3><i class="fa fa-info-circle"></i> Product Details</h3>
+        <div id="details"></div>
+        <hr>
+        <h3><i class="fa fa-shopping-cart"></i> Shopping Cart</h3>
+        <div id="cart"></div>
+        <button class="btn" onclick="placeOrder()"><i class="fa fa-credit-card"></i> Place Order</button>
+        <hr>
+        <h3><i class="fa fa-user"></i> My Orders</h3>
+        <div id="orders"></div>
+        <!-- === ADMIN ORDERS BUTTON & DISPLAY === -->
+        <hr>
+        <button class="btn" onclick="loadAllOrders()"><i class="fa fa-lock"></i> Show All Orders (Admin Only)</button>
+        <div id="all-orders"></div>
+    </div>
+    <footer>
+        <div class="footer-content">
+            <span>🛒 Simple E-commerce Store &copy; 2025 | Built by Vishal (Demo Project)</span>
+        </div>
+    </footer>
+    <script>
+        let cart = [];
+        let token = null;
+        let allProducts = []; // For search filter
+
+        // Loading Spinner Helpers
+        function showSpinner() { document.getElementById('loading-spinner').style.display = ''; }
+        function hideSpinner() { document.getElementById('loading-spinner').style.display = 'none'; }
+
+        function register() {
+            fetch('http://localhost:3000/register', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({
+                    username: document.getElementById('username').value,
+                    email: document.getElementById('email').value,
+                    password: document.getElementById('password').value
+                })
+            }).then(res => res.json()).then(data => {
+                document.getElementById('auth-msg').textContent = data.message || data.error;
+            });
+        }
+
+        function login() {
+            fetch('http://localhost:3000/login', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({
+                    email: document.getElementById('email').value,
+                    password: document.getElementById('password').value
+                })
+            }).then(res => res.json()).then(data => {
+                if (data.token) {
+                    token = data.token;
+                    document.getElementById('user').textContent = data.username;
+                    document.getElementById('auth').style.display='none';
+                    document.getElementById('user-area').style.display='';
+                    loadOrders();
+                } else {
+                    document.getElementById('auth-msg').textContent = data.error;
+                }
+            });
+        }
+
+        function logout() {
+            token = null;
+            document.getElementById('auth').style.display='';
+            document.getElementById('user-area').style.display='none';
+            document.getElementById('orders').innerHTML = '';
+        }
+
+        function loadProducts() {
+            showSpinner();
+            fetch('http://localhost:3000/products')
+                .then(res => res.json())
+                .then(products => {
+                    allProducts = products; // Store for search filter
+                    renderProducts(products);
+                    hideSpinner();
+                });
+        }
+
+        function renderProducts(products) {
+            let html = '';
+            products.forEach(p => {
+                html += `<div class="product-card">
+                            <img src="${p.image}" width="120"/><br>
+                            <b>${p.name}</b><br>
+                            ₹${p.price}<br>
+                            <button class="btn" onclick="showDetails('${p._id}')"><i class="fa fa-info-circle"></i> Details</button>
+                            <button class="btn" onclick="addToCart('${p._id}', '${p.name}', ${p.price})"><i class="fa fa-plus"></i> Add to Cart</button>
+                         </div>`;
+            });
+            document.getElementById('products').innerHTML = html;
+        }
+
+        function filterProducts() {
+            let val = document.getElementById("product-search").value.toLowerCase();
+            const filtered = allProducts.filter(prod => prod.name.toLowerCase().includes(val));
+            renderProducts(filtered);
+        }
+
+        function showDetails(id) {
+            fetch('http://localhost:3000/product/' + id)
+                .then(res => res.json())
+                .then(p => {
+                    document.getElementById('details').innerHTML =
+                        `<b>${p.name}</b><br><img src="${p.image}" width="150"/><br>${p.description}<br>₹${p.price}`;
+                });
+        }
+
+        function addToCart(id, name, price) {
+            let item = cart.find(x => x.id === id);
+            if (item) item.quantity++;
+            else cart.push({ productId: id, id, name, price, quantity: 1 });
+            renderCart();
+        }
+
+        // Cart edit features: quantity plus/minus and item remove
+        function renderCart() {
+            let html = '';
+            if (cart.length === 0) {
+                html = "<i>No items in cart</i>";
+            } else {
+                cart.forEach((item, i) => {
+                    html += `
+                        <div style="display:flex; align-items:center; justify-content:space-between; margin:8px 0;">
+                            <span>${item.name}</span>
+                            <span>
+                                <button class="btn" style="padding:2px 8px;" onclick="updateQty(${i}, -1)"><i class="fa fa-minus"></i></button>
+                                <span style="font-size:1.06rem; margin:0 8px; font-weight:600;">${item.quantity}</span>
+                                <button class="btn" style="padding:2px 8px;" onclick="updateQty(${i}, 1)"><i class="fa fa-plus"></i></button>
+                                <button class="btn" style="padding:2px 8px; background:#ff6161;" onclick="removeFromCart(${i})"><i class="fa fa-trash"></i></button>
+                            </span>
+                            <span>₹${item.price * item.quantity}</span>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('cart').innerHTML = html;
+        }
+
+        function updateQty(idx, change) {
+            cart[idx].quantity += change;
+            if (cart[idx].quantity < 1) cart[idx].quantity = 1;
+            renderCart();
+        }
+
+        function removeFromCart(idx) {
+            cart.splice(idx, 1);
+            renderCart();
+        }
+
+        function placeOrder() {
+            if (!token) {
+                alert('Login required!');
+                return;
+            }
+            fetch('http://localhost:3000/order', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({token, items: cart})
+            }).then(res => res.json()).then(data => {
+                alert(data.message || data.error);
+                cart = [];
+                renderCart();
+                loadOrders();
+            });
+        }
+
+        function loadOrders() {
+            if (!token) return;
+            fetch('http://localhost:3000/orders', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({token})
+            }).then(res => res.json()).then(data => {
+                let html = '';
+                data.forEach(o => {
+                    html += `Order Id: ${o._id}, Total: ₹${o.total}, Date: ${new Date(o.date).toLocaleString()}<br>`;
+                    o.items.forEach(item => {
+                        html += `&mdash; ${item.name} x ${item.quantity} (₹${item.price})<br>`;
+                    });
+                    html += `<br>`;
+                });
+                document.getElementById('orders').innerHTML = html;
+            });
+        }
+
+        // === ADMIN: Load All Orders ===
+        function loadAllOrders() {
+            fetch('http://localhost:3000/admin/orders')
+                .then(res => res.json())
+                .then(data => {
+                    let html = '<h4><i class="fa fa-lock"></i> All Orders (Admin View)</h4>';
+                    data.forEach(o => {
+                        html += `User ID: ${o.userId}, OrderId: ${o._id}, Total: ₹${o.total}, Date: ${new Date(o.date).toLocaleString()}<br>`;
+                        o.items.forEach(item => {
+                            html += `&mdash; ${item.name} x ${item.quantity} (₹${item.price})<br>`;
+                        });
+                        html += `<br>`;
+                    });
+                    document.getElementById('all-orders').innerHTML = html;
+                });
+        }
+
+        loadProducts();
+    </script>
+</body>
+<footer>
+    <div class="footer-content">
+        <span>🛒 Simple E-commerce Store &copy; 2025 | Built by Vishal (Demo Project)</span>
+    </div>
+</footer>
+</html>

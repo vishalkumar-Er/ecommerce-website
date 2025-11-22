@@ -1,0 +1,162 @@
+body {
+    font-family: 'Roboto', Arial, sans-serif;
+    background: linear-gradient(120deg, #f6f8fb 70%, #e8f0fe 100%);
+    margin: 0;
+    padding: 0;
+}
+header, footer {
+    background: linear-gradient(90deg, #00c6ff 0%, #0072ff 100%);
+    color: white;
+    box-shadow: 0 2px 8px #aaa;
+    padding: 0;
+}
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 17px 16px;
+    background: transparent;
+    color: #fff;
+    flex-wrap: wrap;
+}
+.site-title {
+    font-size: 1.37rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+.nav-links {
+    display: flex;
+    gap: 19px;
+}
+.nav-link {
+    cursor: pointer;
+    font-size: 1.10rem;
+    font-weight: 500;
+    position: relative;
+    transition: color .2s;
+}
+.nav-link:hover {
+    color: #fff966;
+}
+.container {
+    max-width: 900px;
+    margin: 35px auto 15px auto;
+    padding: 22px;
+    background: rgba(255,255,255, 0.93);
+    border-radius: 16px;
+    box-shadow: 0 4px 24px #c1cceb4c;
+}
+.product-card {
+    background: rgba(255,255,255,0.88);
+    border-radius: 18px;
+    box-shadow: 0 8px 20px #b8c6db6a;
+    padding: 22px;
+    margin: 18px;
+    width: 230px;
+    display: inline-block;
+    vertical-align: top;
+    transition: box-shadow .2s, transform .2s;
+    text-align: center;
+    border: 1px solid #e3e7f0;
+}
+.product-card:hover {
+    box-shadow: 0 14px 36px #58a6ff65;
+    transform: scale(1.04);
+}
+.product-card img {
+    width: 120px;
+    height: 120px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    object-fit: cover;
+    background: #f0f2fa;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    border: 1px solid #dde2ec;
+}
+.btn {
+    background: linear-gradient(90deg, #00c6ff 0%, #0072ff 100%);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 25px;
+    margin-top: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    box-shadow: 0 2px 10px #bae2ff73;
+    transition: transform .2s, box-shadow .2s, background .2s;
+    font-size: 1rem;
+}
+.btn:hover {
+    background: linear-gradient(90deg, #0072ff 0%, #00c6ff 100%);
+    transform: scale(1.08);
+    box-shadow: 0 4px 18px #92c6ff54;
+}
+input[type=text], input[type=password], input[type=email] {
+    padding: 10px;
+    margin: 9px 0;
+    width: 98%;
+    border: 1px solid #aac6f8;
+    border-radius: 8px;
+    font-size: 1.01rem;
+    background: #f4faff;
+}
+#product-search {
+    margin-bottom: 14px;
+    font-size: 1.08rem;
+    background: #f9fcff;
+    border-radius: 11px;
+    border: 1px solid #bde3ff;
+    padding: 11px;
+}
+#loading-spinner {
+    display: none;
+    font-size: 1.12rem;
+    text-align: center;
+    color: #0072ff;
+    margin-top: 7px;
+    margin-bottom: 10px;
+}
+#cart, #orders, #details, #auth-msg, #all-orders {
+    margin: 19px 0;
+    background: #f8fafd;
+    border-radius: 11px;
+    padding: 13px;
+    border: 1px solid #d1e7f9;
+    font-size: 1.04rem;
+}
+#user-area {
+    background: linear-gradient(90deg, #e4f3ff 0%, #d1f4ff 100%);
+    padding: 8px 10px;
+    margin: 13px 0;
+    border-radius: 5px;
+}
+footer {
+    background: linear-gradient(90deg, #00c6ff 0%, #0072ff 100%);
+    color: white;
+    text-align: center;
+    padding: 17px 0;
+    margin-top: 60px;
+    font-size: 1.12rem;
+    border-top: 2px solid #a9deff;
+}
+/* Responsive Queries */
+@media (max-width: 700px) {
+    .container { max-width: 99%; padding: 10px; margin-top: 12px; }
+    .product-card { width: 98%; margin: 13px auto; border-radius: 14px; }
+    .navbar { flex-direction: column; padding: 15px 5px 8px 5px; }
+    .nav-links { flex-direction: column; gap: 9px; padding-top: 9px; }
+    .site-title { font-size: 1.09rem; text-align: center; margin-bottom: 10px; }
+    footer { font-size: 1.01rem; }
+    body { padding-bottom: 80px; }
+}
+/* Scrollbar style (optional) */
+body::-webkit-scrollbar {
+    width: 12px;
+    background: #e6f1fd;
+}
+body::-webkit-scrollbar-thumb {
+    background: #b2dbff;
+    border-radius: 16px;
+}
